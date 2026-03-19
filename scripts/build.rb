@@ -119,7 +119,7 @@ $option = { :platform              => "lan966x_b0",
             :create_keys           => false,
             :bl33_blob             => nil,
             :arch                  => "arm",
-            :sdk                   => "2024.06",
+            :sdk                   => "2025.12",
             #:sdk_branch            => "-brsdk",
             :norimg                => true,
             :gptimg                => false,
@@ -229,16 +229,16 @@ def detect_internal_network
 end
 
 def install_sdk()
-    brsdk_name = "mscc-brsdk-#{$arch[:bsp_arch]}-#{$option[:sdk]}"
-    brsdk_base = "/opt/mscc/#{brsdk_name}"
+    brsdk_name = "mchp-brsdk-#{$arch[:bsp_arch]}-#{$option[:sdk]}"
+    brsdk_base = "/opt/mchp/#{brsdk_name}"
     if not File.exist?(brsdk_base)
-        if File.exist?("/usr/local/bin/mscc-install-pkg") and detect_internal_network()
-            do_cmd "sudo /usr/local/bin/mscc-install-pkg -t brsdk/#{$option[:sdk]}#{$option[:sdk_branch]} #{brsdk_name}"
+        if File.exist?("/usr/local/bin/mchp-install-pkg") and detect_internal_network()
+            do_cmd "sudo /usr/local/bin/mchp-install-pkg -t brsdk/#{$option[:sdk]}#{$option[:sdk_branch]} #{brsdk_name}"
         else
-            puts "Please install the BSP: #{brsdk_name}.tar.gz into /opt/mscc/"
+            puts "Please install the BSP: #{brsdk_name}.tar.gz into /opt/mchp/"
             puts ""
             puts "This may be done by using the following command:"
-            puts "sudo sh -c \"mkdir -p /opt/mscc && wget -O- http://mscc-ent-open-source.s3-eu-west-1.amazonaws.com/public_root/bsp/#{brsdk_name}.tar.gz | tar -xz -C /opt/mscc/\""
+            puts "sudo sh -c \"mkdir -p /opt/mchp && wget -O- http://mchp-ent-open-source.s3-eu-west-1.amazonaws.com/public_root/bsp/#{brsdk_name}.tar.gz | tar -xz -C /opt/mchp/\""
             exit 1
         end
     end
@@ -248,16 +248,16 @@ end
 def install_toolchain(tc_vers)
     tc_folder = tc_vers
     tc_folder = "#{tc_vers}-toolchain" if not tc_vers.include? "toolchain"
-    tc_path = "mscc-toolchain-bin-#{tc_vers}"
-    $tc_bin = "/opt/mscc/" + tc_path + "/" + $arch[:tc_dir] + "/bin"
+    tc_path = "mchp-toolchain-bin-#{tc_vers}"
+    $tc_bin = "/opt/mchp/" + tc_path + "/" + $arch[:tc_dir] + "/bin"
     if not File.directory?($tc_bin)
-        if File.exist?("/usr/local/bin/mscc-install-pkg") and detect_internal_network()
-            do_cmd "sudo /usr/local/bin/mscc-install-pkg -t toolchains/#{tc_folder} #{tc_path}"
+        if File.exist?("/usr/local/bin/mchp-install-pkg") and detect_internal_network()
+            do_cmd "sudo /usr/local/bin/mchp-install-pkg -t toolchains/#{tc_folder} #{tc_path}"
         else
-            puts "Please install the toolchain: #{tc_path}.tar.gz into /opt/mscc/"
+            puts "Please install the toolchain: #{tc_path}.tar.gz into /opt/mchp/"
             puts ""
             puts "This may be done by using the following command:"
-            puts "sudo sh -c \"mkdir -p /opt/mscc && wget -O- http://mscc-ent-open-source.s3-eu-west-1.amazonaws.com/public_root/toolchain/#{tc_path}.tar.gz | tar -xz -C /opt/mscc/\""
+            puts "sudo sh -c \"mkdir -p /opt/mchp && wget -O- http://mchp-ent-open-source.s3-eu-west-1.amazonaws.com/public_root/toolchain/#{tc_path}.tar.gz | tar -xz -C /opt/mchp/\""
             exit 1
         end
     end
@@ -337,7 +337,7 @@ end
 FileUtils.mkdir_p build
 
 $sdk_dir = install_sdk()
-tc_conf = YAML::load( File.open( $sdk_dir + "/.mscc-version" ) )
+tc_conf = YAML::load( File.open( $sdk_dir + "/.mchp-version" ) )
 install_toolchain(tc_conf["toolchain"])
 
 # Use SDK tools first in PATH
@@ -440,12 +440,12 @@ if $option[:create_keys]
 end
 
 # Create Linux boot FIP
-if $arch[:linux]
-    kernel = $sdk_dir + $arch[:linux] + "brsdk_standalone_#{pdef[:arch]}.itb"
-    cmd = "make #{args} BL33=#{kernel} FIP_NAME=fip_linux.bin fip"
-    puts cmd
-    do_cmd cmd
-end
+# if $arch[:linux]
+#     kernel = $sdk_dir + $arch[:linux] + "brsdk_standalone_#{pdef[:arch]}.itb"
+#     cmd = "make #{args} BL33=#{kernel} FIP_NAME=fip_linux.bin fip"
+#     puts cmd
+#     do_cmd cmd
+# end
 
 lsargs = %w(bin gpt gz html)
 
