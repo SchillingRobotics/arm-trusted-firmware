@@ -2,8 +2,8 @@
     {
         "id": "build-tfa",
         "type": "docker",
-        "tag": "1.0",
-        "sha": "sha256:de12be28c8ee8a3b263809f9d919e02f5df504c88bf7c11d54e2f32649e70d60",
-        "name": "ghcr.io/microchip-ung/build-tfa"
+        "tag": "1.22",
+        "sha": "sha256:9c439b348d95a3ae9cb643534522c000c0125a6e001d8450ffbbcb6bcc9273db",
+        "name": "ghcr.io/microchip-ung/bsp-buildenv"
     }
 ]
