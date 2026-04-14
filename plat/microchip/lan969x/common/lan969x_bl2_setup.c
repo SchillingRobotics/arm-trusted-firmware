@@ -11,6 +11,7 @@
 #include <drivers/generic_delay_timer.h>
 #include <drivers/microchip/lan969x_pcie_ep.h>
 #include <drivers/microchip/otp.h>
+#include <drivers/microchip/vcore_gpio.h>
 #include <lib/mmio.h>
 #include <lib/xlat_tables/xlat_tables_compat.h>
 #include <plat/arm/common/plat_arm.h>
@@ -97,6 +98,11 @@ static void bl2_early_platform_setup(void)
 
 	/* Console */
 	lan969x_console_init();
+
+	/* Drive status LED (GPIO 5) off */
+	vcore_gpio_set_alt(5, 0);
+	gpio_set_value(5, GPIO_LEVEL_LOW);
+	gpio_set_direction(5, GPIO_DIR_OUT);
 
 	/* Announce HW */
 	INFO("Running on platform build: 0x%08x\n",
